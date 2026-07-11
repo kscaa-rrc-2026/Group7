@@ -1,0 +1,1 @@
+"""Statistical forecast package."""

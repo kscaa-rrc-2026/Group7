@@ -1,0 +1,19 @@
+# Cashflow generated artifacts
+Cashflow/__pycache__/
+Cashflow/**/__pycache__/
+Cashflow/.pytest_cache/
+Cashflow/build/
+Cashflow/dist/
+Cashflow/dist_build*/
+Cashflow/release_packages*/
+Cashflow/FINAL_MSME_CASHFLOW_PRESENTATION_PACKAGE*/
+Cashflow/data/*.db
+Cashflow/exports/
+Cashflow/*.log
+Cashflow/**/*.log
+Cashflow/*.spec
+
+# Local environment files
+.venv/
+venv/
+*.py[cod]
