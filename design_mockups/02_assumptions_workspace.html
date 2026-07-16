@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperture — Assumptions Workspace</title>
+<style>html,body{margin:0;padding:0;background:#e9edeb}@media (prefers-color-scheme:dark){html,body{background:#080b0c}}:root[data-theme="dark"]{background:#080b0c}:root[data-theme="light"]{background:#e9edeb}</style>
+</head>
+<body>
+<style>
+  :root{
+    --plane:#e9edeb; --surface:#ffffff; --surface-2:#f5f8f6; --inset:#eef2f0;
+    --ink:#0f1815; --ink-2:#566460; --muted:#8a9591;
+    --hair:rgba(15,24,21,.10); --hair-2:rgba(15,24,21,.06);
+    --accent:#0e7c66; --accent-ink:#0b5f4e; --accent-wash:#e2f1eb;
+    --good:#0a8f3c; --good-ink:#0a7a34; --warn:#b5730a; --warn-cell:#fbf0dd;
+    --crit:#c1483a; --crit-cell:#fbe7e3;
+    --s-latest:#0f9e73; --s-base:#8a9591; --s-thresh:#c1483a;
+    --shadow:0 1px 2px rgba(15,24,21,.05), 0 10px 30px -18px rgba(15,24,21,.30);
+    --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Mono","Cascadia Code",ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+    --r:14px; --r-sm:9px; color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --plane:#080b0c; --surface:#131a1c; --surface-2:#0f1618; --inset:#0c1214;
+      --ink:#eef3f1; --ink-2:#9aaaa5; --muted:#6f7c78;
+      --hair:rgba(238,243,241,.11); --hair-2:rgba(238,243,241,.06);
+      --accent:#2fbe9f; --accent-ink:#57cfb4; --accent-wash:rgba(47,190,159,.13);
+      --good:#22b24f; --good-ink:#38c163; --warn:#e0a021; --warn-cell:rgba(224,160,33,.14);
+      --crit:#e2604f; --crit-cell:rgba(226,96,79,.15);
+      --s-latest:#22b98c; --s-base:#7d8985; --s-thresh:#e2604f;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.7); color-scheme:dark;
+    }
+  }
+  :root[data-theme="light"]{
+    --plane:#e9edeb; --surface:#ffffff; --surface-2:#f5f8f6; --inset:#eef2f0;
+    --ink:#0f1815; --ink-2:#566460; --muted:#8a9591;
+    --hair:rgba(15,24,21,.10); --hair-2:rgba(15,24,21,.06);
+    --accent:#0e7c66; --accent-ink:#0b5f4e; --accent-wash:#e2f1eb;
+    --good:#0a8f3c; --good-ink:#0a7a34; --warn:#b5730a; --warn-cell:#fbf0dd;
+    --crit:#c1483a; --crit-cell:#fbe7e3;
+    --s-latest:#0f9e73; --s-base:#8a9591; --s-thresh:#c1483a;
+    --shadow:0 1px 2px rgba(15,24,21,.05), 0 10px 30px -18px rgba(15,24,21,.30); color-scheme:light;
+  }
+  :root[data-theme="dark"]{
+    --plane:#080b0c; --surface:#131a1c; --surface-2:#0f1618; --inset:#0c1214;
+    --ink:#eef3f1; --ink-2:#9aaaa5; --muted:#6f7c78;
+    --hair:rgba(238,243,241,.11); --hair-2:rgba(238,243,241,.06);
+    --accent:#2fbe9f; --accent-ink:#57cfb4; --accent-wash:rgba(47,190,159,.13);
+    --good:#22b24f; --good-ink:#38c163; --warn:#e0a021; --warn-cell:rgba(224,160,33,.14);
+    --crit:#e2604f; --crit-cell:rgba(226,96,79,.15);
+    --s-latest:#22b98c; --s-base:#7d8985; --s-thresh:#e2604f;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.7); color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  .aw{font-family:var(--sans); background:var(--plane); color:var(--ink); min-height:100vh; line-height:1.45; -webkit-font-smoothing:antialiased; padding-bottom:40px}
+  .aw-num{font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .aw-eyebrow{font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-2)}
+  .aw-wrap{max-width:1220px; margin:0 auto; padding:0 24px}
+
+  .aw-bar{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--plane) 88%, transparent); backdrop-filter:saturate(1.3) blur(10px); border-bottom:1px solid var(--hair)}
+  .aw-bar-in{max-width:1220px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:18px}
+  .aw-brand{display:flex; align-items:center; gap:11px; font-weight:650; letter-spacing:-.01em}
+  .aw-mark{width:30px; height:30px; border-radius:8px; background:linear-gradient(145deg,var(--accent),var(--accent-ink)); position:relative; flex:none; box-shadow:0 4px 12px -4px var(--accent)}
+  .aw-mark:after{content:""; position:absolute; inset:0; border-radius:8px; background:
+      linear-gradient(180deg,transparent 52%, rgba(255,255,255,.28) 52%, rgba(255,255,255,.28) 60%, transparent 60%),
+      linear-gradient(180deg,transparent 66%, rgba(255,255,255,.5) 66%, rgba(255,255,255,.5) 76%, transparent 76%),
+      linear-gradient(180deg,transparent 40%, rgba(255,255,255,.18) 40%, rgba(255,255,255,.18) 46%, transparent 46%)}
+  .aw-brand small{display:block; font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+  .aw-nav{display:flex; gap:4px; margin-left:8px}
+  .aw-nav a{font-size:13.5px; color:var(--ink-2); text-decoration:none; padding:7px 12px; border-radius:8px; font-weight:550}
+  .aw-nav a.on{background:var(--surface); color:var(--ink); box-shadow:var(--shadow)}
+  .aw-nav a:not(.on):hover{background:var(--hair-2); color:var(--ink)}
+  .aw-bar-r{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .aw-icon-btn{width:34px; height:34px; border-radius:8px; border:1px solid var(--hair); background:var(--surface); color:var(--ink-2); cursor:pointer; display:grid; place-items:center; font-size:15px}
+  .aw-icon-btn:hover{color:var(--ink); border-color:var(--accent)}
+
+  .aw-head{margin-top:22px; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .aw-head h1{margin:6px 0 4px; font-size:26px; font-weight:660; letter-spacing:-.02em; text-wrap:balance}
+  .aw-head p{margin:0; font-size:14px; color:var(--ink-2); max-width:62ch}
+  .aw-reset{font-size:12.5px; font-weight:600; color:var(--ink-2); background:var(--surface); border:1px solid var(--hair); border-radius:8px; padding:9px 14px; cursor:pointer}
+  .aw-reset:hover{border-color:var(--accent); color:var(--ink)}
+
+  .aw-split{display:grid; grid-template-columns:390px 1fr; gap:18px; margin-top:20px; align-items:start}
+
+  .aw-controls{display:grid; gap:14px}
+  .aw-group{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden}
+  .aw-group-h{padding:14px 16px 10px}
+  .aw-group-h h3{margin:2px 0 0; font-size:14px; font-weight:640; letter-spacing:-.01em}
+  .aw-group-b{padding:4px 16px 15px; display:grid; gap:16px}
+  .aw-ctrl{display:grid; gap:8px}
+  .aw-ctrl-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+  .aw-ctrl-top label{font-size:13px; color:var(--ink); font-weight:550}
+  .aw-ctrl-top .cur{font-family:var(--mono); font-size:14px; font-weight:600; color:var(--accent-ink); background:var(--accent-wash); padding:2px 9px; border-radius:6px}
+  input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:5px; border-radius:5px; background:var(--inset); outline:none; cursor:pointer; accent-color:var(--accent)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:17px; height:17px; border-radius:50%; background:var(--surface); border:2.5px solid var(--accent); box-shadow:0 2px 6px -1px rgba(15,24,21,.35); cursor:grab}
+  input[type=range]::-moz-range-thumb{width:17px; height:17px; border-radius:50%; background:var(--surface); border:2.5px solid var(--accent); box-shadow:0 2px 6px -1px rgba(15,24,21,.35); cursor:grab}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px var(--accent-wash)}
+  .aw-scale{display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-top:-3px}
+  .aw-note{font-size:11.5px; color:var(--muted); line-height:1.5; padding-top:12px; border-top:1px solid var(--hair-2)}
+  .aw-note b{color:var(--ink-2); font-weight:600}
+
+  .aw-out{display:grid; gap:18px; position:sticky; top:78px}
+  .aw-recompute{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--hair); border-radius:var(--r-sm); padding:11px 15px; box-shadow:var(--shadow); font-size:13px; color:var(--ink-2)}
+  .aw-recompute .pulse{width:9px; height:9px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 0 var(--accent)}
+  .aw-recompute.flash .pulse{animation:awpulse .7s ease-out}
+  @keyframes awpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+  .aw-recompute b{color:var(--ink); font-weight:600}
+  .aw-recompute .rt{margin-left:auto; font-family:var(--mono); font-size:11.5px; color:var(--muted)}
+
+  .aw-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:13px}
+  .aw-kpi{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r-sm); padding:14px 15px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:5px; min-height:104px}
+  .aw-kpi .lab{font-size:11.5px; color:var(--ink-2); font-weight:550}
+  .aw-kpi .val{font-size:25px; font-weight:600; color:var(--ink); transition:color .2s}
+  .aw-kpi .val small{font-size:13px; color:var(--muted); font-weight:550}
+  .aw-kpi .sub{font-size:11.5px; color:var(--muted); margin-top:auto}
+  .aw-kpi.is-bad .val{color:var(--crit)} .aw-kpi.is-good .val{color:var(--good-ink)}
+  .aw-badge{align-self:flex-start; font-size:10.5px; font-weight:650; letter-spacing:.04em; text-transform:uppercase; padding:2px 7px; border-radius:5px}
+  .aw-badge.good{background:color-mix(in srgb,var(--good) 15%,transparent); color:var(--good-ink)}
+  .aw-badge.bad{background:var(--crit-cell); color:var(--crit)}
+
+  .aw-panel{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r); box-shadow:var(--shadow); padding:16px 18px}
+  .aw-panel-h{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:8px}
+  .aw-panel-h h3{margin:2px 0 0; font-size:15px; font-weight:640; letter-spacing:-.01em}
+  .aw-panel-h p{margin:2px 0 0; font-size:12.5px; color:var(--ink-2)}
+  .aw-legend{display:flex; gap:14px; flex-wrap:wrap}
+  .aw-leg{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); font-weight:550}
+  .aw-leg i{width:16px; height:3px; border-radius:2px; display:inline-block}
+  .aw-leg i.dash{background:none; border-top:2px dashed var(--s-thresh); height:0}
+  .aw-chart{position:relative; margin-top:6px}
+  .aw-chart svg{display:block; width:100%; height:auto; overflow:visible}
+  .aw-tip{position:absolute; pointer-events:none; opacity:0; transform:translate(-50%,-8px); background:var(--ink); color:var(--surface); padding:9px 11px; border-radius:9px; font-size:11.5px; box-shadow:0 12px 30px -10px rgba(0,0,0,.5); min-width:140px; z-index:5; transition:opacity .1s}
+  .aw-tip .m{font-weight:650; margin-bottom:5px}
+  .aw-tip .row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:2px 0}
+  .aw-tip .row b{font-family:var(--mono); font-weight:600}
+  .aw-tip .row span{opacity:.86; display:inline-flex; gap:6px; align-items:center}
+  .aw-tip .row i{width:9px;height:9px;border-radius:2px}
+
+  @media (max-width:920px){
+    .aw-split{grid-template-columns:1fr}
+    .aw-out{position:static}
+    .aw-kpis{grid-template-columns:repeat(2,1fr)}
+    .aw-nav{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+</style>
+
+<div class="aw">
+  <div class="aw-bar">
+    <div class="aw-bar-in">
+      <div class="aw-brand"><div class="aw-mark"></div><div>Aperture<small>CFO Liquidity OS</small></div></div>
+      <nav class="aw-nav">
+        <a href="01_cfo_cockpit.html">Cockpit</a>
+        <a class="on" href="#">Assumptions</a>
+        <a href="#">Forecast</a>
+        <a href="#">Treasury</a>
+        <a href="#">Governance</a>
+      </nav>
+      <div class="aw-bar-r">
+        <button class="aw-icon-btn" id="aw-theme" title="Toggle theme" aria-label="Toggle theme">◑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="aw-wrap">
+    <div class="aw-head">
+      <div>
+        <div class="aw-eyebrow">Assumptions workspace</div>
+        <h1>Change one input. The whole model recomputes.</h1>
+        <p>Every tunable lever lives here. There is no “apply” step — drag a control and the forecast, funding gap, runway and covenant read-outs update in the same motion.</p>
+      </div>
+      <button class="aw-reset" id="aw-reset">↺ Reset to plan defaults</button>
+    </div>
+
+    <div class="aw-split">
+      <!-- CONTROLS -->
+      <div class="aw-controls">
+        <div class="aw-group">
+          <div class="aw-group-h"><div class="aw-eyebrow">Liquidity &amp; collections</div><h3>How cash actually arrives</h3></div>
+          <div class="aw-group-b">
+            <div class="aw-ctrl">
+              <div class="aw-ctrl-top"><label for="rf">Collection realization</label><span class="cur" id="rf-v">1.00×</span></div>
+              <input type="range" id="rf" min="0.6" max="1.2" step="0.05" value="1.0">
+              <div class="aw-scale"><span>0.60×</span><span>1.20×</span></div>
+            </div>
+            <div class="aw-ctrl">
+              <div class="aw-ctrl-top"><label for="pf">Supplier cost factor</label><span class="cur" id="pf-v">1.00×</span></div>
+              <input type="range" id="pf" min="0.8" max="1.5" step="0.05" value="1.0">
+              <div class="aw-scale"><span>0.80×</span><span>1.50×</span></div>
+            </div>
+            <div class="aw-ctrl">
+              <div class="aw-ctrl-top"><label for="dl">Collection delay</label><span class="cur" id="dl-v">0 days</span></div>
+              <input type="range" id="dl" min="0" max="45" step="5" value="0">
+              <div class="aw-scale"><span>0d</span><span>45d</span></div>
+            </div>
+            <div class="aw-note"><b>Feeds</b> receipts timing and value across the forecast, weekly liquidity, funding gap and every risk test.</div>
+          </div>
+        </div>
+
+        <div class="aw-group">
+          <div class="aw-group-h"><div class="aw-eyebrow">Policy</div><h3>Liquidity guardrails</h3></div>
+          <div class="aw-group-b">
+            <div class="aw-ctrl">
+              <div class="aw-ctrl-top"><label for="mc">Minimum cash buffer</label><span class="cur" id="mc-v">₹8.0L</span></div>
+              <input type="range" id="mc" min="2" max="15" step="0.5" value="8">
+              <div class="aw-scale"><span>₹2L</span><span>₹15L</span></div>
+            </div>
+            <div class="aw-ctrl">
+              <div class="aw-ctrl-top"><label for="fac">Committed facility</label><span class="cur" id="fac-v">₹5.0L</span></div>
+              <input type="range" id="fac" min="0" max="15" step="0.5" value="5">
+              <div class="aw-scale"><span>₹0L</span><span>₹15L</span></div>
+            </div>
+            <div class="aw-note"><b>Feeds</b> the breach test and the funding gap — the shortfall left after the committed facility is drawn.</div>
+          </div>
+        </div>
+
+        <div class="aw-group">
+          <div class="aw-group-h"><div class="aw-eyebrow">Tax</div><h3>One rate, one figure</h3></div>
+          <div class="aw-group-b">
+            <div class="aw-ctrl">
+              <div class="aw-ctrl-top"><label for="tx">Tax rate (on EBITDA)</label><span class="cur" id="tx-v">25%</span></div>
+              <input type="range" id="tx" min="0" max="40" step="1" value="25">
+              <div class="aw-scale"><span>0%</span><span>40%</span></div>
+            </div>
+            <div class="aw-note"><b>Feeds</b> both the P&amp;L provision and the scheduled cash payment — derived from the same rate, so the two never disagree.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTPUTS -->
+      <div class="aw-out">
+        <div class="aw-recompute" id="aw-recompute">
+          <span class="pulse"></span><span>Model recomputed — <b id="aw-driver">base plan defaults</b></span>
+          <span class="rt" id="aw-rt">3 registers · 13 months · 42 nodes</span>
+        </div>
+
+        <div class="aw-kpis">
+          <div class="aw-kpi" id="k-low">
+            <div class="lab">Lowest forecast cash</div>
+            <div class="val aw-num" id="k-low-v">₹12.3<small>L</small></div>
+            <div class="sub" id="k-low-s">Jan 2027</div>
+          </div>
+          <div class="aw-kpi" id="k-gap">
+            <div class="lab">Funding gap after facility</div>
+            <div class="val aw-num" id="k-gap-v">₹0.0<small>L</small></div>
+            <div class="sub"><span class="aw-badge good" id="k-gap-b">Within policy</span></div>
+          </div>
+          <div class="aw-kpi" id="k-run">
+            <div class="lab">Cash runway</div>
+            <div class="val aw-num" id="k-run-v">No breach</div>
+            <div class="sub" id="k-run-s">over 12-month horizon</div>
+          </div>
+          <div class="aw-kpi" id="k-close">
+            <div class="lab">12-month closing cash</div>
+            <div class="val aw-num" id="k-close-v">₹27.3<small>L</small></div>
+            <div class="sub" id="k-close-s">end of horizon</div>
+          </div>
+        </div>
+
+        <div class="aw-panel">
+          <div class="aw-panel-h">
+            <div>
+              <div class="aw-eyebrow">Live forecast</div>
+              <h3>Latest estimate vs. plan baseline</h3>
+              <p>The grey baseline is your saved plan; the teal line moves with the controls.</p>
+            </div>
+            <div class="aw-legend">
+              <span class="aw-leg"><i style="background:var(--s-base)"></i>Plan baseline</span>
+              <span class="aw-leg"><i style="background:var(--s-latest)"></i>Live estimate</span>
+              <span class="aw-leg"><i class="dash"></i>Cash policy</span>
+            </div>
+          </div>
+          <div class="aw-chart" id="aw-chart"><div class="aw-tip" id="aw-tip"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('aw-theme');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
+    root.setAttribute('data-theme', cur==='dark'?'light':'dark');
+  });}
+
+  var SVGNS="http://www.w3.org/2000/svg";
+  function el(n,a){var e=document.createElementNS(SVGNS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function cssv(v){var m=/var\((--[\w-]+)\)/.exec(v); if(!m)return v; return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||v;}
+
+  var months=["Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul"];
+  var opening=24.8;
+  // base monthly receipts / payments (₹ lakh) — 12 transitions
+  var R=[18,17,16.5,15,14,13.5,17,19,21,22,22.5,24];
+  var P=[18.9,18.8,18.2,17.6,16.9,16.1,15.7,16.4,17.8,18.7,19.2,20.7];
+
+  var defaults={rf:1.0,pf:1.0,dl:0,mc:8,fac:5,tx:25};
+  var ids=["rf","pf","dl","mc","fac","tx"];
+
+  function compute(v){
+    var shift=Math.round(v.dl/30); // 0,1,or 2 months
+    var close=[opening], bal=opening, taxRate=v.tx/100;
+    for(var i=0;i<12;i++){
+      var ri=i-shift; var recv=(ri>=0?R[ri]:0)*v.rf;
+      var pay=P[i]*v.pf;
+      var tax=Math.max(recv-pay,0)*taxRate*0.5;
+      bal=bal+recv-pay-tax; close.push(bal);
+    }
+    var low=Math.min.apply(null,close), lowIdx=close.indexOf(low);
+    var breach=-1; for(var j=1;j<close.length;j++){ if(close[j]<v.mc){breach=j;break;} }
+    var gapRaw=Math.max(v.mc-low,0);
+    var gap=Math.max(gapRaw-v.fac,0);
+    return {close:close, low:low, lowIdx:lowIdx, breach:breach, gap:gap, gapRaw:gapRaw, closing:close[12]};
+  }
+
+  // ---- chart ----
+  var W=760,H=320,padL=42,padR=64,padT=16,padB=32, yMin=0,yMax=40;
+  function X(i){return padL+(W-padL-padR)*(i/(months.length-1));}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-yMin)/(yMax-yMin));}
+  var host=document.getElementById('aw-chart'), tip=document.getElementById('aw-tip');
+  var svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Live cash forecast"});
+  host.insertBefore(svg,tip);
+  var baseState=compute(defaults);
+
+  var state=null;
+  function draw(){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    [0,10,20,30,40].forEach(function(t){
+      svg.appendChild(el("line",{x1:padL,y1:Y(t),x2:W-padR,y2:Y(t),stroke:"var(--hair)","stroke-width":1}));
+      var lab=el("text",{x:padL-9,y:Y(t)+3.5,"text-anchor":"end",fill:"var(--muted)","font-size":10.5,"font-family":"var(--mono)"});
+      lab.textContent="₹"+t+"L"; svg.appendChild(lab);
+    });
+    months.forEach(function(m,i){ if(i%2)return; var lab=el("text",{x:X(i),y:H-11,"text-anchor":"middle",fill:"var(--muted)","font-size":10}); lab.textContent=m; svg.appendChild(lab);});
+
+    // policy threshold
+    var mc=state.mc;
+    svg.appendChild(el("line",{x1:padL,y1:Y(mc),x2:W-padR,y2:Y(mc),stroke:"var(--s-thresh)","stroke-width":1.5,"stroke-dasharray":"5 5"}));
+    var tl=el("text",{x:W-padR+6,y:Y(mc)+3.5,fill:"var(--s-thresh)","font-size":10,"font-weight":650,"font-family":"var(--mono)"}); tl.textContent="₹"+mc.toFixed(1)+"L"; svg.appendChild(tl);
+
+    function pathOf(a){var d="";a.forEach(function(v,i){d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(Math.max(v,yMin)).toFixed(1)+" ";});return d;}
+    // baseline (grey)
+    svg.appendChild(el("path",{d:pathOf(baseState.close),fill:"none",stroke:"var(--s-base)","stroke-width":1.8,"stroke-dasharray":"1 0","stroke-linejoin":"round",opacity:.65}));
+    // area under live
+    var grad=el("linearGradient",{id:"awg",x1:0,y1:0,x2:0,y2:1});
+    grad.appendChild(el("stop",{offset:"0%","stop-color":"var(--s-latest)","stop-opacity":.20}));
+    grad.appendChild(el("stop",{offset:"100%","stop-color":"var(--s-latest)","stop-opacity":0}));
+    var defs=el("defs",{}); defs.appendChild(grad); svg.appendChild(defs);
+    var area=pathOf(state.close)+"L"+X(months.length-1)+" "+Y(yMin)+" L"+X(0)+" "+Y(yMin)+" Z";
+    svg.appendChild(el("path",{d:area,fill:"url(#awg)"}));
+    svg.appendChild(el("path",{d:pathOf(state.close),fill:"none",stroke:"var(--s-latest)","stroke-width":2.6,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    // low-point marker
+    var lx=X(state.lowIdx), ly=Y(state.low);
+    svg.appendChild(el("circle",{cx:lx,cy:ly,r:4,fill:state.low<state.mc?"var(--s-thresh)":"var(--s-latest)",stroke:"var(--surface)","stroke-width":2}));
+    var lt=el("text",{x:lx,y:ly-11,"text-anchor":"middle",fill:state.low<state.mc?"var(--s-thresh)":"var(--s-latest)","font-size":10.5,"font-weight":650,"font-family":"var(--mono)"});
+    lt.textContent="₹"+state.low.toFixed(1)+"L"; svg.appendChild(lt);
+
+    // hover
+    var cross=el("line",{x1:0,y1:padT,x2:0,y2:H-padB,stroke:"var(--ink-2)","stroke-width":1,opacity:0}); svg.appendChild(cross);
+    var d1=el("circle",{r:4,fill:"var(--s-latest)",stroke:"var(--surface)","stroke-width":2,opacity:0}); svg.appendChild(d1);
+    var d2=el("circle",{r:3.4,fill:"var(--s-base)",stroke:"var(--surface)","stroke-width":2,opacity:0}); svg.appendChild(d2);
+    var hit=el("rect",{x:0,y:0,width:W,height:H,fill:"transparent"}); svg.appendChild(hit);
+    function move(ev){
+      var r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*W;
+      var i=Math.max(0,Math.min(months.length-1,Math.round((px-padL)/((W-padL-padR)/(months.length-1)))));
+      cross.setAttribute("x1",X(i)); cross.setAttribute("x2",X(i)); cross.setAttribute("opacity",.55);
+      d1.setAttribute("cx",X(i)); d1.setAttribute("cy",Y(state.close[i])); d1.setAttribute("opacity",1);
+      d2.setAttribute("cx",X(i)); d2.setAttribute("cy",Y(baseState.close[i])); d2.setAttribute("opacity",1);
+      tip.style.opacity=1;
+      tip.style.left=(X(i)/W*r.width)+"px"; tip.style.top=(Y(Math.max(state.close[i],baseState.close[i]))/H*r.height)+"px";
+      tip.innerHTML='<div class="m">'+months[i]+' 20'+(i<6?'26':'27')+'</div>'+
+        '<div class="row"><span><i style="background:'+cssv("var(--s-latest)")+'"></i>Live</span><b>₹'+state.close[i].toFixed(1)+'L</b></div>'+
+        '<div class="row"><span><i style="background:'+cssv("var(--s-base)")+'"></i>Baseline</span><b>₹'+baseState.close[i].toFixed(1)+'L</b></div>';
+    }
+    hit.addEventListener("mousemove",move);
+    hit.addEventListener("mouseleave",function(){cross.setAttribute("opacity",0);d1.setAttribute("opacity",0);d2.setAttribute("opacity",0);tip.style.opacity=0;});
+    svg.addEventListener("touchmove",function(e){if(e.touches[0])move(e.touches[0]);},{passive:true});
+  }
+
+  // ---- KPIs ----
+  function fmt(v){return "₹"+v.toFixed(1)+"<small>L</small>";}
+  function setKpis(){
+    document.getElementById("k-low-v").innerHTML=fmt(state.low);
+    document.getElementById("k-low-s").textContent=months[state.lowIdx]+" 20"+(state.lowIdx<6?"26":"27");
+    document.getElementById("k-low").className="aw-kpi"+(state.low<state.mc?" is-bad":"");
+
+    document.getElementById("k-gap-v").innerHTML=fmt(state.gap);
+    var gb=document.getElementById("k-gap-b");
+    document.getElementById("k-gap").className="aw-kpi"+(state.gap>0?" is-bad":"");
+    if(state.gap>0){gb.className="aw-badge bad";gb.textContent="Unfunded";}else{gb.className="aw-badge good";gb.textContent="Within policy";}
+
+    var kr=document.getElementById("k-run-v"), krs=document.getElementById("k-run-s"), krk=document.getElementById("k-run");
+    if(state.breach<0){kr.textContent="No breach";krs.textContent="over 12-month horizon";krk.className="aw-kpi";}
+    else{kr.innerHTML=(state.breach*30)+"<small> days</small>";krs.textContent="to first breach ("+months[state.breach]+")";krk.className="aw-kpi is-bad";}
+
+    document.getElementById("k-close-v").innerHTML=fmt(state.closing);
+    document.getElementById("k-close").className="aw-kpi"+(state.closing>=baseState.closing?" is-good":"");
+    document.getElementById("k-close-s").textContent=(state.closing>=baseState.closing?"+":"")+(state.closing-baseState.closing).toFixed(1)+"L vs baseline";
+  }
+
+  var rc=document.getElementById("aw-recompute");
+  function driverLabel(v){
+    var chg=[];
+    if(v.rf!==defaults.rf)chg.push("collection "+v.rf.toFixed(2)+"×");
+    if(v.pf!==defaults.pf)chg.push("supplier "+v.pf.toFixed(2)+"×");
+    if(v.dl!==defaults.dl)chg.push(v.dl+"-day delay");
+    if(v.mc!==defaults.mc)chg.push("floor ₹"+v.mc.toFixed(1)+"L");
+    if(v.fac!==defaults.fac)chg.push("facility ₹"+v.fac.toFixed(1)+"L");
+    if(v.tx!==defaults.tx)chg.push(v.tx+"% tax");
+    return chg.length?chg.join(" · "):"base plan defaults";
+  }
+
+  function readInputs(){
+    return {rf:+g("rf").value, pf:+g("pf").value, dl:+g("dl").value, mc:+g("mc").value, fac:+g("fac").value, tx:+g("tx").value};
+  }
+  function g(id){return document.getElementById(id);}
+  function labels(v){
+    g("rf-v").textContent=v.rf.toFixed(2)+"×"; g("pf-v").textContent=v.pf.toFixed(2)+"×";
+    g("dl-v").textContent=v.dl+" days"; g("mc-v").textContent="₹"+v.mc.toFixed(1)+"L";
+    g("fac-v").textContent="₹"+v.fac.toFixed(1)+"L"; g("tx-v").textContent=v.tx+"%";
+  }
+  var flashT;
+  function recompute(){
+    var v=readInputs(); labels(v);
+    state=compute(v); state.mc=v.mc;
+    draw(); setKpis();
+    document.getElementById("aw-driver").textContent=driverLabel(v);
+    rc.classList.remove("flash"); void rc.offsetWidth; rc.classList.add("flash");
+    var nodes=42+Math.round((Math.abs(v.rf-1)+Math.abs(v.pf-1))*40+v.dl/5);
+    document.getElementById("aw-rt").textContent="3 registers · 13 months · "+nodes+" nodes";
+  }
+  ids.forEach(function(id){ g(id).addEventListener("input",recompute); });
+  document.getElementById("aw-reset").addEventListener("click",function(){
+    ids.forEach(function(id){ g(id).value=defaults[id]; }); recompute();
+  });
+  recompute();
+})();
+</script>
+
+</body>
+</html>

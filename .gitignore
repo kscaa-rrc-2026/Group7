@@ -1,0 +1,57 @@
+# Build and dist directories
+build/
+dist/
+dist_build*/
+build_v*/
+*.egg-info/
+*.dist-info/
+
+# Release packages
+release_packages*/
+packaging/
+
+# Presentation packages
+FINAL_MSME_CASHFLOW_PRESENTATION_PACKAGE*/
+
+# PyInstaller
+# *.spec  (keeping .spec files for source control)
+*.manifest
+*.exe
+*.com
+*.bat
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+exe_v3_*
+streamlit_*
+
+# Staging
+.git_staging_group7/
+.streamlit/
+
+# Packaged apps
+msme_cashflow_app*/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (optional - comment out if you want to track data)
+# data/
+exports/

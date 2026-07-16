@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperture — CFO Cockpit</title>
+<style>html,body{margin:0;padding:0;background:#e9edeb}@media (prefers-color-scheme:dark){html,body{background:#080b0c}}:root[data-theme="dark"]{background:#080b0c}:root[data-theme="light"]{background:#e9edeb}</style>
+</head>
+<body>
+<style>
+  :root{
+    --plane:#e9edeb; --surface:#ffffff; --surface-2:#f5f8f6; --inset:#eef2f0;
+    --ink:#0f1815; --ink-2:#566460; --muted:#8a9591;
+    --hair:rgba(15,24,21,.10); --hair-2:rgba(15,24,21,.06);
+    --accent:#0e7c66; --accent-ink:#0b5f4e; --accent-wash:#e2f1eb;
+    --good:#0a8f3c; --good-ink:#0a7a34;
+    --warn:#b5730a; --warn-cell:#fbf0dd;
+    --crit:#c1483a; --crit-cell:#fbe7e3;
+    --s-budget:#2a78d6; --s-latest:#0f9e73; --s-down:#eb6834; --s-thresh:#8a9591;
+    --shadow:0 1px 2px rgba(15,24,21,.05), 0 10px 30px -18px rgba(15,24,21,.30);
+    --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Mono","Cascadia Code",ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+    --r:14px; --r-sm:9px;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --plane:#080b0c; --surface:#131a1c; --surface-2:#0f1618; --inset:#0c1214;
+      --ink:#eef3f1; --ink-2:#9aaaa5; --muted:#6f7c78;
+      --hair:rgba(238,243,241,.11); --hair-2:rgba(238,243,241,.06);
+      --accent:#2fbe9f; --accent-ink:#57cfb4; --accent-wash:rgba(47,190,159,.13);
+      --good:#22b24f; --good-ink:#38c163;
+      --warn:#e0a021; --warn-cell:rgba(224,160,33,.14);
+      --crit:#e2604f; --crit-cell:rgba(226,96,79,.15);
+      --s-budget:#3987e5; --s-latest:#22b98c; --s-down:#e0713e; --s-thresh:#7d8985;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.7);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="light"]{
+    --plane:#e9edeb; --surface:#ffffff; --surface-2:#f5f8f6; --inset:#eef2f0;
+    --ink:#0f1815; --ink-2:#566460; --muted:#8a9591;
+    --hair:rgba(15,24,21,.10); --hair-2:rgba(15,24,21,.06);
+    --accent:#0e7c66; --accent-ink:#0b5f4e; --accent-wash:#e2f1eb;
+    --good:#0a8f3c; --good-ink:#0a7a34; --warn:#b5730a; --warn-cell:#fbf0dd;
+    --crit:#c1483a; --crit-cell:#fbe7e3;
+    --s-budget:#2a78d6; --s-latest:#0f9e73; --s-down:#eb6834; --s-thresh:#8a9591;
+    --shadow:0 1px 2px rgba(15,24,21,.05), 0 10px 30px -18px rgba(15,24,21,.30);
+    color-scheme:light;
+  }
+  :root[data-theme="dark"]{
+    --plane:#080b0c; --surface:#131a1c; --surface-2:#0f1618; --inset:#0c1214;
+    --ink:#eef3f1; --ink-2:#9aaaa5; --muted:#6f7c78;
+    --hair:rgba(238,243,241,.11); --hair-2:rgba(238,243,241,.06);
+    --accent:#2fbe9f; --accent-ink:#57cfb4; --accent-wash:rgba(47,190,159,.13);
+    --good:#22b24f; --good-ink:#38c163; --warn:#e0a021; --warn-cell:rgba(224,160,33,.14);
+    --crit:#e2604f; --crit-cell:rgba(226,96,79,.15);
+    --s-budget:#3987e5; --s-latest:#22b98c; --s-down:#e0713e; --s-thresh:#7d8985;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  .cf{
+    font-family:var(--sans); background:var(--plane); color:var(--ink);
+    min-height:100vh; line-height:1.45; -webkit-font-smoothing:antialiased;
+    padding:0 0 40px;
+  }
+  .cf-num{font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .cf-eyebrow{font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-2)}
+  .cf-wrap{max-width:1220px; margin:0 auto; padding:0 24px}
+
+  /* ---- command bar ---- */
+  .cf-bar{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--plane) 88%, transparent); backdrop-filter:saturate(1.3) blur(10px); border-bottom:1px solid var(--hair)}
+  .cf-bar-in{max-width:1220px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:18px}
+  .cf-brand{display:flex; align-items:center; gap:11px; font-weight:650; letter-spacing:-.01em}
+  .cf-mark{width:30px; height:30px; border-radius:8px; background:linear-gradient(145deg,var(--accent),var(--accent-ink)); position:relative; flex:none; box-shadow:0 4px 12px -4px var(--accent)}
+  .cf-mark:after{content:""; position:absolute; inset:0; border-radius:8px; background:
+      linear-gradient(180deg,transparent 52%, rgba(255,255,255,.28) 52%, rgba(255,255,255,.28) 60%, transparent 60%),
+      linear-gradient(180deg,transparent 66%, rgba(255,255,255,.5) 66%, rgba(255,255,255,.5) 76%, transparent 76%),
+      linear-gradient(180deg,transparent 40%, rgba(255,255,255,.18) 40%, rgba(255,255,255,.18) 46%, transparent 46%)}
+  .cf-brand small{display:block; font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+  .cf-nav{display:flex; gap:4px; margin-left:8px}
+  .cf-nav a{font-size:13.5px; color:var(--ink-2); text-decoration:none; padding:7px 12px; border-radius:8px; font-weight:550}
+  .cf-nav a.on{background:var(--surface); color:var(--ink); box-shadow:var(--shadow)}
+  .cf-nav a:not(.on):hover{background:var(--hair-2); color:var(--ink)}
+  .cf-bar-r{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .cf-pill{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink-2); background:var(--surface); border:1px solid var(--hair); padding:6px 11px; border-radius:999px}
+  .cf-pill b{color:var(--ink); font-weight:600}
+  .cf-icon-btn{width:34px; height:34px; border-radius:8px; border:1px solid var(--hair); background:var(--surface); color:var(--ink-2); cursor:pointer; display:grid; place-items:center; font-size:15px}
+  .cf-icon-btn:hover{color:var(--ink); border-color:var(--accent)}
+  .cf-dot{width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 22%, transparent)}
+
+  /* ---- hero ---- */
+  .cf-hero{display:grid; grid-template-columns:minmax(280px,340px) 1fr; gap:1px; background:var(--hair); border:1px solid var(--hair); border-radius:var(--r); overflow:hidden; box-shadow:var(--shadow); margin-top:22px}
+  .cf-hero>div{background:var(--surface); padding:22px 24px}
+  .cf-hero-l{display:flex; flex-direction:column}
+  .cf-status-chip{align-self:flex-start; display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--accent-wash); color:var(--accent-ink)}
+  .cf-status-chip .cf-dot{background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%, transparent)}
+  .cf-hero-fig{font-size:53px; font-weight:600; line-height:1.02; margin:18px 0 2px; color:var(--ink)}
+  .cf-hero-fig span{font-size:23px; color:var(--muted); font-weight:550}
+  .cf-hero-cap{font-size:13.5px; color:var(--ink-2)}
+  .cf-hero-meta{margin-top:auto; padding-top:20px; display:grid; gap:10px}
+  .cf-metrow{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-top:10px; border-top:1px solid var(--hair-2)}
+  .cf-metrow .k{font-size:12.5px; color:var(--ink-2)}
+  .cf-metrow .v{font-size:15px; font-weight:600; color:var(--ink)}
+  .cf-metrow .v.warnc{color:var(--warn)}
+  .cf-metrow .v.critc{color:var(--crit)}
+
+  .cf-chart-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:6px}
+  .cf-chart-head h3{margin:0; font-size:15px; font-weight:640; letter-spacing:-.01em}
+  .cf-chart-head p{margin:2px 0 0; font-size:12.5px; color:var(--ink-2)}
+  .cf-legend{display:flex; gap:14px; flex-wrap:wrap}
+  .cf-leg{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); font-weight:550}
+  .cf-leg i{width:16px; height:3px; border-radius:2px; display:inline-block}
+  .cf-chart{position:relative; margin-top:4px}
+  .cf-chart svg{display:block; width:100%; height:auto; overflow:visible}
+  .cf-tip{position:absolute; pointer-events:none; opacity:0; transform:translate(-50%,-8px); background:var(--ink); color:var(--surface); padding:9px 11px; border-radius:9px; font-size:11.5px; box-shadow:0 12px 30px -10px rgba(0,0,0,.5); min-width:150px; z-index:5; transition:opacity .1s}
+  .cf-tip .m{font-weight:650; margin-bottom:6px; letter-spacing:.02em}
+  .cf-tip .row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:3px 0}
+  .cf-tip .row span{display:inline-flex; align-items:center; gap:6px; opacity:.86}
+  .cf-tip .row i{width:9px; height:9px; border-radius:2px; flex:none}
+  .cf-tip .row b{font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:600}
+
+  /* ---- KPI strip ---- */
+  .cf-kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:14px; margin-top:20px}
+  .cf-kpi{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r-sm); padding:14px 15px 12px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:2px; min-height:112px}
+  .cf-kpi .lab{font-size:11.5px; color:var(--ink-2); font-weight:550; display:flex; align-items:center; gap:6px}
+  .cf-kpi .val{font-size:24px; font-weight:600; color:var(--ink); margin-top:6px}
+  .cf-kpi .val small{font-size:13px; color:var(--muted); font-weight:550}
+  .cf-kpi .sub{font-size:11.5px; color:var(--muted); margin-top:auto; display:flex; align-items:center; gap:5px}
+  .cf-delta{font-family:var(--mono); font-weight:600; font-size:11.5px}
+  .cf-delta.up{color:var(--good-ink)} .cf-delta.down{color:var(--crit)}
+  .cf-spark{height:26px; width:100%; margin-top:6px}
+  .cf-spark svg{display:block; width:100%; height:26px; overflow:visible}
+  .cf-tag{font-size:10.5px; font-weight:650; letter-spacing:.04em; text-transform:uppercase; padding:2px 7px; border-radius:5px}
+  .cf-tag.good{background:color-mix(in srgb,var(--good) 15%,transparent); color:var(--good-ink)}
+  .cf-tag.warn{background:var(--warn-cell); color:var(--warn)}
+  .cf-tag.crit{background:var(--crit-cell); color:var(--crit)}
+
+  /* ---- lower grid ---- */
+  .cf-grid{display:grid; grid-template-columns:1.32fr 1fr; gap:18px; margin-top:20px}
+  .cf-panel{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden}
+  .cf-panel-h{padding:16px 18px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--hair-2)}
+  .cf-panel-h h3{margin:0; font-size:14.5px; font-weight:640; letter-spacing:-.01em}
+  .cf-panel-h .cf-eyebrow{margin-bottom:3px}
+  .cf-count{font-family:var(--mono); font-size:12px; color:var(--ink-2); background:var(--inset); border:1px solid var(--hair); padding:3px 9px; border-radius:999px}
+
+  /* decision queue */
+  .cf-q{display:flex; flex-direction:column}
+  .cf-qitem{display:grid; grid-template-columns:4px 1fr auto; gap:14px; align-items:center; padding:14px 18px; border-bottom:1px solid var(--hair-2); position:relative}
+  .cf-qitem:last-child{border-bottom:0}
+  .cf-qitem:hover{background:var(--surface-2)}
+  .cf-stripe{align-self:stretch; border-radius:3px}
+  .cf-stripe.crit{background:var(--crit)} .cf-stripe.warn{background:var(--warn)} .cf-stripe.info{background:var(--s-budget)}
+  .cf-qmain .t{font-size:13.5px; font-weight:600; color:var(--ink); margin-bottom:3px}
+  .cf-qmain .d{font-size:12.5px; color:var(--ink-2)}
+  .cf-qmeta{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:7px}
+  .cf-owner{font-size:11px; color:var(--muted); display:inline-flex; align-items:center; gap:5px}
+  .cf-sev{font-size:10.5px; font-weight:650; letter-spacing:.04em; text-transform:uppercase; padding:2px 7px; border-radius:5px}
+  .cf-sev.crit{background:var(--crit-cell); color:var(--crit)} .cf-sev.warn{background:var(--warn-cell); color:var(--warn)} .cf-sev.info{background:color-mix(in srgb,var(--s-budget) 14%,transparent); color:var(--s-budget)}
+  .cf-jump{font-size:12px; font-weight:600; color:var(--accent-ink); text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; padding:7px 11px; border-radius:8px; border:1px solid var(--hair)}
+  .cf-jump:hover{background:var(--accent-wash); border-color:var(--accent)}
+
+  /* position panel */
+  .cf-pbody{padding:16px 18px; display:flex; flex-direction:column; gap:18px}
+  .cf-cov{display:grid; gap:11px}
+  .cf-covrow{display:grid; grid-template-columns:1fr auto; gap:8px 12px; align-items:center}
+  .cf-covrow .cn{font-size:12.5px; color:var(--ink-2)}
+  .cf-covrow .cv{font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--ink); text-align:right}
+  .cf-meter{grid-column:1/-1; height:7px; border-radius:5px; background:var(--inset); position:relative; overflow:hidden}
+  .cf-meter i{position:absolute; left:0; top:0; bottom:0; border-radius:5px}
+  .cf-meter b{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.55}
+  .cf-sec-t{font-size:11.5px; font-weight:650; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:2px}
+  .cf-water{display:grid; gap:7px}
+  .cf-wrow{display:grid; grid-template-columns:120px 1fr 62px; gap:10px; align-items:center; font-size:12.5px}
+  .cf-wrow .wn{color:var(--ink-2)}
+  .cf-wbar{height:16px; border-radius:5px; background:var(--inset); overflow:hidden}
+  .cf-wbar i{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,var(--accent),var(--accent-ink))}
+  .cf-wrow .wv{font-family:var(--mono); font-variant-numeric:tabular-nums; text-align:right; color:var(--ink); font-weight:600}
+
+  .cf-foot{max-width:1220px; margin:26px auto 0; padding:0 24px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .cf-foot b{color:var(--ink-2); font-weight:600}
+
+  @media (max-width:1000px){
+    .cf-hero{grid-template-columns:1fr}
+    .cf-kpis{grid-template-columns:repeat(3,1fr)}
+    .cf-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .cf-kpis{grid-template-columns:repeat(2,1fr)}
+    .cf-nav{display:none}
+    .cf-hero-fig{font-size:44px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="cf">
+  <div class="cf-bar">
+    <div class="cf-bar-in">
+      <div class="cf-brand">
+        <div class="cf-mark"></div>
+        <div>Aperture<small>CFO Liquidity OS</small></div>
+      </div>
+      <nav class="cf-nav">
+        <a class="on" href="#">Cockpit</a>
+        <a href="02_assumptions_workspace.html">Assumptions</a>
+        <a href="#">Forecast</a>
+        <a href="#">Treasury</a>
+        <a href="#">Governance</a>
+      </nav>
+      <div class="cf-bar-r">
+        <span class="cf-pill"><span class="cf-dot"></span>Live · <b>synced</b></span>
+        <span class="cf-pill">As of <b>11 Jul 2026</b> · <b>FY2026</b></span>
+        <button class="cf-icon-btn" id="cf-theme" title="Toggle theme" aria-label="Toggle theme">◑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cf-wrap">
+    <!-- HERO -->
+    <section class="cf-hero">
+      <div class="cf-hero-l">
+        <span class="cf-status-chip"><span class="cf-dot"></span>Base plan holds · no breach in 12 months</span>
+        <div class="cf-hero-fig cf-num">₹12.3<span>L</span></div>
+        <div class="cf-hero-cap">Lowest projected cash — reached <b>Jan 2027</b>, ₹4.3L above the ₹8.0L policy floor.</div>
+        <div class="cf-hero-meta">
+          <div class="cf-metrow"><span class="k">Current cash position</span><span class="v cf-num">₹24.8L</span></div>
+          <div class="cf-metrow"><span class="k">Downside funding gap</span><span class="v critc cf-num">₹2.9L</span></div>
+          <div class="cf-metrow"><span class="k">Covenant headroom (int. cover)</span><span class="v warnc cf-num">1.4×</span></div>
+        </div>
+      </div>
+      <div class="cf-chart-r">
+        <div class="cf-chart-head">
+          <div>
+            <div class="cf-eyebrow">12-month cash trajectory</div>
+            <h3>Closing cash vs. minimum-cash policy</h3>
+            <p>Three governed scenarios against the ₹8.0L floor. Hover for the monthly read-out.</p>
+          </div>
+          <div class="cf-legend">
+            <span class="cf-leg"><i style="background:var(--s-budget)"></i>Approved budget</span>
+            <span class="cf-leg"><i style="background:var(--s-latest)"></i>Latest estimate</span>
+            <span class="cf-leg"><i style="background:var(--s-down)"></i>Downside</span>
+          </div>
+        </div>
+        <div class="cf-chart" id="cf-chart"><div class="cf-tip" id="cf-tip"></div></div>
+      </div>
+    </section>
+
+    <!-- KPI STRIP -->
+    <section class="cf-kpis">
+      <div class="cf-kpi">
+        <div class="lab">Current cash</div>
+        <div class="val cf-num">₹24.8<small>L</small></div>
+        <div class="cf-spark" data-spark="24.8,26,25.4,24.9,25.6,24.8" data-color="var(--s-budget)"></div>
+        <div class="sub"><span class="cf-delta up">▲ 3.2%</span> vs last close</div>
+      </div>
+      <div class="cf-kpi">
+        <div class="lab">Lowest forecast cash</div>
+        <div class="val cf-num">₹12.3<small>L</small></div>
+        <div class="cf-spark" data-spark="24.8,22.1,17.8,12.3,16.2,22.1" data-color="var(--s-latest)"></div>
+        <div class="sub">Latest estimate · Jan 2027</div>
+      </div>
+      <div class="cf-kpi">
+        <div class="lab">Downside funding gap</div>
+        <div class="val cf-num">₹2.9<small>L</small></div>
+        <div class="cf-spark" data-spark="0,0,1.0,2.6,2.9,1.8" data-color="var(--s-down)"></div>
+        <div class="sub"><span class="cf-tag crit">Action</span> below policy floor</div>
+      </div>
+      <div class="cf-kpi">
+        <div class="lab">Cash runway (downside)</div>
+        <div class="val cf-num">205<small> days</small></div>
+        <div class="cf-spark" data-spark="24.8,19.1,11,7.4,6,7.8" data-color="var(--s-down)"></div>
+        <div class="sub">to first policy breach</div>
+      </div>
+      <div class="cf-kpi">
+        <div class="lab">Cash conversion cycle</div>
+        <div class="val cf-num">58<small> days</small></div>
+        <div class="cf-spark" data-spark="66,63,61,59,58,58" data-color="var(--accent)"></div>
+        <div class="sub"><span class="cf-delta up">▼ 8 days</span> improving</div>
+      </div>
+      <div class="cf-kpi">
+        <div class="lab">Forecast confidence</div>
+        <div class="val">Medium</div>
+        <div class="cf-spark" data-spark="2,2,3,2,2,2" data-color="var(--warn)"></div>
+        <div class="sub"><span class="cf-tag warn">Review</span> 12 mo history</div>
+      </div>
+    </section>
+
+    <!-- LOWER GRID -->
+    <section class="cf-grid">
+      <div class="cf-panel">
+        <div class="cf-panel-h">
+          <div><div class="cf-eyebrow">Decision queue</div><h3>What needs attention now</h3></div>
+          <span class="cf-count">4 open</span>
+        </div>
+        <div class="cf-q">
+          <div class="cf-qitem">
+            <div class="cf-stripe crit"></div>
+            <div class="cf-qmain">
+              <div class="t">Downside scenario breaches the cash policy by ₹2.9L in Dec 2026</div>
+              <div class="d">A 20% collection shock with +15-day slippage drops cash to ₹5.1L against the ₹8.0L floor.</div>
+              <div class="cf-qmeta"><span class="cf-sev crit">Critical</span><span class="cf-owner">◈ Owner · Treasury</span><span class="cf-owner">Due · 31 Aug</span></div>
+            </div>
+            <a class="cf-jump" href="#">Open Treasury →</a>
+          </div>
+          <div class="cf-qitem">
+            <div class="cf-stripe warn"></div>
+            <div class="cf-qmain">
+              <div class="t">Customer concentration — Apex Traders is 27% of receivables</div>
+              <div class="d">Single-counterparty exposure above the 20% threshold; a delayed payment moves the whole forecast.</div>
+              <div class="cf-qmeta"><span class="cf-sev warn">Warning</span><span class="cf-owner">◈ Owner · Sales</span></div>
+            </div>
+            <a class="cf-jump" href="#">Open Operations →</a>
+          </div>
+          <div class="cf-qitem">
+            <div class="cf-stripe warn"></div>
+            <div class="cf-qmain">
+              <div class="t">Interest-cover headroom thin at 1.4× over the 2.0× covenant</div>
+              <div class="d">Minimum forecast interest cover is 3.4×; a further EBITDA slip narrows the buffer quickly.</div>
+              <div class="cf-qmeta"><span class="cf-sev warn">Warning</span><span class="cf-owner">◈ Owner · Treasury</span></div>
+            </div>
+            <a class="cf-jump" href="#">Open Treasury →</a>
+          </div>
+          <div class="cf-qitem">
+            <div class="cf-stripe info"></div>
+            <div class="cf-qmain">
+              <div class="t">Maintenance capex of ₹1.2L is scheduled for 24 Sep 2026</div>
+              <div class="d">Approval-controlled outflow already reflected in the latest estimate and cash trajectory.</div>
+              <div class="cf-qmeta"><span class="cf-sev info">Planned</span><span class="cf-owner">◈ Owner · Operations</span></div>
+            </div>
+            <a class="cf-jump" href="#">Open Assumptions →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="cf-panel">
+        <div class="cf-panel-h">
+          <div><div class="cf-eyebrow">Position</div><h3>Covenants & funding cover</h3></div>
+          <span class="cf-tag good">All tests pass</span>
+        </div>
+        <div class="cf-pbody">
+          <div class="cf-cov">
+            <div class="cf-covrow">
+              <span class="cn">Leverage — net debt ÷ EBITDA</span><span class="cv">2.8× / 4.0×</span>
+              <div class="cf-meter"><i style="width:70%; background:var(--good)"></i><b style="left:100%"></b></div>
+            </div>
+            <div class="cf-covrow">
+              <span class="cn">Interest cover — EBITDA ÷ interest</span><span class="cv">3.4× / 2.0×</span>
+              <div class="cf-meter"><i style="width:59%; background:var(--warn)"></i><b style="left:34%"></b></div>
+            </div>
+            <div class="cf-covrow">
+              <span class="cn">Minimum cash — floor ₹8.0L</span><span class="cv">₹12.3L</span>
+              <div class="cf-meter"><i style="width:65%; background:var(--good)"></i><b style="left:42%"></b></div>
+            </div>
+          </div>
+          <div>
+            <div class="cf-sec-t">Funding waterfall — covers the ₹2.9L downside gap</div>
+            <div class="cf-water">
+              <div class="cf-wrow"><span class="wn">Internal release</span><div class="cf-wbar"><i style="width:21%"></i></div><span class="wv">₹2.1L</span></div>
+              <div class="cf-wrow"><span class="wn">Overdraft</span><div class="cf-wbar"><i style="width:50%"></i></div><span class="wv">₹5.0L</span></div>
+              <div class="cf-wrow"><span class="wn">WC loan</span><div class="cf-wbar"><i style="width:75%"></i></div><span class="wv">₹7.5L</span></div>
+              <div class="cf-wrow"><span class="wn">Promoter</span><div class="cf-wbar"><i style="width:100%"></i></div><span class="wv">₹10.0L</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cf-foot">
+    <b>Methodology</b> · Registers → operating assumptions → statistical baseline (best-backtested model) → approved actions → derived tax → scenario shocks. Every workspace reads the same latest estimate, so the cockpit and the detail always agree.
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('cf-theme');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
+    root.setAttribute('data-theme', cur==='dark'?'light':'dark');
+  });}
+
+  var SVGNS="http://www.w3.org/2000/svg";
+  function el(n,a){var e=document.createElementNS(SVGNS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function cssv(v){ // resolve a var() reference to a concrete color
+    var m=/var\((--[\w-]+)\)/.exec(v); if(!m) return v;
+    return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()||v;
+  }
+
+  var months=["Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul"];
+  var budget=[24.8,26.1,25.4,27.0,28.3,27.6,26.9,28.4,30.1,31.5,32.2,33.4,34.6];
+  var latest=[24.8,23.9,22.1,20.4,17.8,14.9,12.3,13.6,16.2,19.4,22.1,24.8,27.3];
+  var down  =[24.8,22.4,19.1,15.2,11.0,7.4,5.1,6.0,7.8,9.9,12.1,14.0,15.8];
+  var floor=8.0;
+  var series=[
+    {name:"Approved budget",data:budget,color:"var(--s-budget)"},
+    {name:"Latest estimate",data:latest,color:"var(--s-latest)",fill:true},
+    {name:"Downside",data:down,color:"var(--s-down)"}
+  ];
+
+  var W=780,H=340,padL=42,padR=96,padT=18,padB=34;
+  var yMin=0,yMax=38;
+  function X(i){return padL+(W-padL-padR)*(i/(months.length-1));}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-yMin)/(yMax-yMin));}
+
+  var host=document.getElementById('cf-chart');
+  var tip=document.getElementById('cf-tip');
+  var svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"12-month cash trajectory"});
+
+  // gridlines + y labels
+  [0,10,20,30].forEach(function(t){
+    svg.appendChild(el("line",{x1:padL,y1:Y(t),x2:W-padR,y2:Y(t),stroke:"var(--hair)","stroke-width":1}));
+    var lab=el("text",{x:padL-9,y:Y(t)+3.5,"text-anchor":"end",fill:"var(--muted)","font-size":11,"font-family":"var(--mono)"});
+    lab.textContent="₹"+t+"L"; svg.appendChild(lab);
+  });
+  // x labels (every other)
+  months.forEach(function(m,i){ if(i%2) return;
+    var lab=el("text",{x:X(i),y:H-12,"text-anchor":"middle",fill:"var(--muted)","font-size":10.5});
+    lab.textContent=m; svg.appendChild(lab);
+  });
+
+  // threshold
+  svg.appendChild(el("line",{x1:padL,y1:Y(floor),x2:W-padR,y2:Y(floor),stroke:"var(--s-thresh)","stroke-width":1.4,"stroke-dasharray":"5 5"}));
+  var tl=el("text",{x:W-padR+8,y:Y(floor)+3.5,fill:"var(--muted)","font-size":10.5}); tl.textContent="Min ₹8.0L"; svg.appendChild(tl);
+
+  // area fill for latest
+  var grad=el("linearGradient",{id:"cfg",x1:0,y1:0,x2:0,y2:1});
+  grad.appendChild(el("stop",{offset:"0%","stop-color":"var(--s-latest)","stop-opacity":.22}));
+  grad.appendChild(el("stop",{offset:"100%","stop-color":"var(--s-latest)","stop-opacity":0}));
+  var defs=el("defs",{}); defs.appendChild(grad); svg.appendChild(defs);
+
+  function path(data){var d="";data.forEach(function(v,i){d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" ";});return d;}
+  series.forEach(function(s){
+    if(s.fill){
+      var a=path(s.data)+"L"+X(months.length-1)+" "+Y(yMin)+" L"+X(0)+" "+Y(yMin)+" Z";
+      svg.appendChild(el("path",{d:a,fill:"url(#cfg)",stroke:"none"}));
+    }
+  });
+  series.forEach(function(s){
+    svg.appendChild(el("path",{d:path(s.data),fill:"none",stroke:s.color,"stroke-width":s.fill?2.6:2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    var lx=X(months.length-1), ly=Y(s.data[s.data.length-1]);
+    svg.appendChild(el("circle",{cx:lx,cy:ly,r:3.4,fill:s.color,stroke:"var(--surface)","stroke-width":2}));
+    var t=el("text",{x:lx+8,y:ly+3.6,fill:s.color,"font-size":11,"font-weight":650,"font-family":"var(--mono)"});
+    t.textContent="₹"+s.data[s.data.length-1].toFixed(1)+"L"; svg.appendChild(t);
+  });
+
+  // hover layer
+  var cross=el("line",{x1:0,y1:padT,x2:0,y2:H-padB,stroke:"var(--ink-2)","stroke-width":1,opacity:0});
+  svg.appendChild(cross);
+  var dots=series.map(function(s){var c=el("circle",{r:4,fill:s.color,stroke:"var(--surface)","stroke-width":2,opacity:0});svg.appendChild(c);return c;});
+  var hit=el("rect",{x:0,y:0,width:W,height:H,fill:"transparent"}); svg.appendChild(hit);
+
+  function nearest(px){
+    var i=Math.round((px-padL)/((W-padL-padR)/(months.length-1)));
+    return Math.max(0,Math.min(months.length-1,i));
+  }
+  function move(ev){
+    var r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*W;
+    var i=nearest(px);
+    cross.setAttribute("x1",X(i)); cross.setAttribute("x2",X(i)); cross.setAttribute("opacity",.6);
+    dots.forEach(function(c,k){c.setAttribute("cx",X(i));c.setAttribute("cy",Y(series[k].data[i]));c.setAttribute("opacity",1);});
+    tip.style.opacity=1;
+    var left=X(i)/W*r.width, top=Y(Math.max(series[0].data[i],series[1].data[i]))/H*r.height;
+    tip.style.left=left+"px"; tip.style.top=top+"px";
+    var html='<div class="m">'+months[i]+' 20'+(i<6?'26':'27')+'</div>';
+    series.forEach(function(s){html+='<div class="row"><span><i style="background:'+cssv(s.color)+'"></i>'+s.name+'</span><b>₹'+s.data[i].toFixed(1)+'L</b></div>';});
+    html+='<div class="row"><span><i style="background:'+cssv("var(--s-thresh)")+'"></i>Policy floor</span><b>₹'+floor.toFixed(1)+'L</b></div>';
+    tip.innerHTML=html;
+  }
+  function leave(){cross.setAttribute("opacity",0);dots.forEach(function(c){c.setAttribute("opacity",0);});tip.style.opacity=0;}
+  hit.addEventListener("mousemove",move); hit.addEventListener("mouseleave",leave);
+  svg.addEventListener("touchmove",function(e){if(e.touches[0])move(e.touches[0]);},{passive:true});
+
+  host.insertBefore(svg,tip);
+
+  // sparklines
+  document.querySelectorAll("[data-spark]").forEach(function(node){
+    var d=node.getAttribute("data-spark").split(",").map(Number), col=node.getAttribute("data-color");
+    var w=120,h=26,mn=Math.min.apply(null,d),mx=Math.max.apply(null,d),rg=(mx-mn)||1;
+    function sx(i){return (w)*(i/(d.length-1));}
+    function sy(v){return 3+(h-6)*(1-(v-mn)/rg);}
+    var s=el("svg",{viewBox:"0 0 "+w+" "+h,preserveAspectRatio:"none"});
+    var dd="";d.forEach(function(v,i){dd+=(i?"L":"M")+sx(i).toFixed(1)+" "+sy(v).toFixed(1)+" ";});
+    var area=dd+"L"+w+" "+h+" L0 "+h+" Z";
+    var gid="sp"+Math.random().toString(36).slice(2,7);
+    var g=el("linearGradient",{id:gid,x1:0,y1:0,x2:0,y2:1});
+    g.appendChild(el("stop",{offset:"0%","stop-color":col,"stop-opacity":.20}));
+    g.appendChild(el("stop",{offset:"100%","stop-color":col,"stop-opacity":0}));
+    var df=el("defs",{});df.appendChild(g);s.appendChild(df);
+    s.appendChild(el("path",{d:area,fill:"url(#"+gid+")"}));
+    s.appendChild(el("path",{d:dd,fill:"none",stroke:col,"stroke-width":1.6,"stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"}));
+    s.appendChild(el("circle",{cx:sx(d.length-1),cy:sy(d[d.length-1]),r:2,fill:col}));
+    node.appendChild(s);
+  });
+})();
+</script>
+
+</body>
+</html>
